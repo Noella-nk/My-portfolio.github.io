@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student — Computer Programming & Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #00022E;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #00e5a0;
+    --accent2: #7c6af7;
+    --text: #f0f0ef;
+    --muted: #6b6b6b;
+    --mid: #a0a0a0;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-head);
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 48px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 48px 80px;
+    position: relative;
+  }
+  .hero-tag {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.2s;
+  }
+  .hero-name {
+    font-size: clamp(52px, 9vw, 120px);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.35s;
+  }
+  .hero-name span { color: var(--accent); }
+  .hero-bio {
+    max-width: 560px;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--mid);
+    line-height: 1.75;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.5s;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.65s;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0a;
+  }
+  .btn-primary:hover { background: #00ffb3; transform: translateY(-2px); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  /* grid decoration */
+  .hero-grid {
+    position: absolute;
+    right: 48px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 0.9s;
+  }
+  .hero-grid-cell {
+    width: 48px; height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .hero-grid-cell:hover { background: var(--accent); border-color: var(--accent); }
+  .hero-grid-cell.lit { background: var(--surface2); border-color: var(--accent2); }
+
+  /* ── SECTION SHARED ── */
+  section { padding: 100px 48px; position: relative; }
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin-bottom: 56px;
+  }
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── ABOUT / RESUME ── */
+  /*#about { background: var(--surface); }*/
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+  .about-text {
+    font-size: 16px;
+    color: var(--mid);
+    line-height: 1.8;
+  }
+  .about-text p + p { margin-top: 16px; }
+
+  .skills-section { margin-top: 0; }
+  .skills-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .skill-tag {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--mid);
+    transition: all 0.2s;
+  }
+  .skill-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── RESUME BLOCK ── */
+  .resume-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    margin-top: 40px;
+  }
+  .resume-section-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+  }
+  .resume-entry { margin-bottom: 22px; }
+  .resume-entry-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .resume-entry-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .resume-entry-date { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .resume-entry-sub { font-size: 13px; color: var(--accent2); margin-bottom: 8px; }
+  .resume-entry ul { padding-left: 18px; }
+  .resume-entry ul li { font-size: 13px; color: var(--mid); line-height: 1.7; margin-bottom: 3px; }
+  .para { font-size: 13px; color: var(--mid); line-height: 1.7; margin-bottom: 3px; }
+
+  /* ── WORK SAMPLES ── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+  }
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    transition: border-color 0.25s, transform 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .project-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .project-card:hover::before { opacity: 1; }
+  .project-number {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+  .project-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+  .project-desc { font-size: 14px; color: var(--mid); line-height: 1.7; margin-bottom: 20px; }
+  .project-stack { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .stack-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+  }
+  .project-features { list-style: none; padding: 0; }
+  .project-features li {
+    font-size: 13px;
+    color: var(--mid);
+    padding: 6px 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .project-features li::before {
+    content: '';
+    display: inline-block;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ── ACHIEVEMENTS ── */
+  #achievements { background: var(--bg); }
+  .achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .achievement-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+    transition: border-color 0.2s;
+  }
+  .achievement-card:hover { border-color: var(--accent2); }
+  .achievement-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+    display: block;
+  }
+  .achievement-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .achievement-sub { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .achievement-placeholder {
+    border: 1px dashed var(--border);
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 140px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .achievement-placeholder:hover { border-color: var(--accent2); }
+  .achievement-placeholder span { font-size: 24px; margin-bottom: 8px; color: var(--muted); }
+  .achievement-placeholder p { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+
+  /* ── FOOTER / CONTACT ── */
+  footer {
+    padding: 60px 48px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .footer-left .footer-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .footer-left .footer-sub { font-size: 13px; color: var(--muted); font-family: var(--font-mono); }
+  .footer-links { display: flex; gap: 20px; }
+  .footer-links a {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { gap: 18px; }
+    section { padding: 72px 24px; }
+    #hero { padding: 100px 24px 60px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero-grid { display: none; }
+    footer { padding: 40px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Student.dev</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#resume">Resume</a></li>
+    <li><a href="#work">Work Samples</a></li>
+    <li><a href="#achievements">Achievements</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-tag">// Computer Programming &amp; Analysis · George Brown Polytechnic</p>
+  <h1 class="hero-name">Noela<br><span>Kabundi</span><br>Bilonda</h1>
+  <p class="hero-bio">
+    I'm a Computer Programming &amp; Analysis student at George Brown Polytechnic,
+    building full-stack applications with C#, .NET, Java, Python, and PostgreSQL.
+    I care about clean code, practical solutions, and software that actually works.
+  </p>
+  <div class="hero-cta">
+    <a href="#work" class="btn btn-primary">View my work</a>
+    <a href="#resume" class="btn btn-ghost">Read resume</a>
+  </div>
+
+  <!-- decorative grid -->
+  <div class="hero-grid" id="heroGrid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label">// 01 — Profile</p>
+  <h2 class="section-title reveal">About me.</h2>
+  <div class="about-grid">
+    <div>
+      <div class="about-text reveal">
+        <p>
+          I'm a Computer Programming &amp; Analysis student at George Brown Polytechnic
+          with hands-on experience building full-stack web applications. My work spans
+          front-end interfaces to back-end logic and relational databases.
+        </p>
+        <p>
+          I've built projects including an Event Ticketing platform with user authentication,
+          event search, and purchase workflows — using C#, .NET Framework, and PostgreSQL.
+          I enjoy the full arc of development: designing a data model, wiring up an API,
+          and delivering a clean UI.
+        </p>
+        <p>
+          Outside of code, I bring communication and persistence from my background in sales.
+          I'm graduating in 2027 and looking for opportunities to grow as a developer.
+        </p>
+      </div>
+
+      <div style="margin-top: 40px;" class="reveal">
+        <p class="skills-label">Languages &amp; Technologies</p>
+        <div class="skills-wrap">
+          <span class="skill-tag">C#</span>
+          <span class="skill-tag">.NET Framework</span>
+          <span class="skill-tag">Java</span>
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">HTML</span>
+          <span class="skill-tag">CSS</span>
+          <span class="skill-tag">PostgreSQL</span>
+          <span class="skill-tag">SQL</span>
+          <span class="skill-tag">Git</span>
+          <span class="skill-tag">OOP</span>
+        </div>
+      </div>
+    </div>
+</section>
+
+<div class="divider"></div>
+
+
+    <!-- RESUME -->
+    <section id="resume">
+        <p class="section-label">// 02 — Resume</p>
+        <h2 class="section-title reveal">Resume.</h2>
+    <div class="reveal">
+      <div class="resume-block">
+          <div class="resume-entry">
+          <div class="resume-entry-header">
+              <span class="resume-entry-title">Noela Bilonda Kabundi</span>
+          </div>
+          <div class="resume-entry-sub">noelakabundi@gmail.com · https://github.com/Noella-nk · Toronto, ON</div>
+
+
+          </div>
+
+          <div class="resume-section-title">Summary</div>
+          <div class="resume-entry">
+              <div class="para">
+                  <p>
+                  Computer Programming and Analysis student at George Brown Polytechnic with hands-on experience
+                  building full-stack web applications using .NET, PostgreSQL, HTML, CSS, Java, and Python.
+                  Proven ability to deliver end-to-end features including authentication, search, and transaction workflows.
+                  Seeking opportunities to apply software development skills in a professional environment.
+                  </p>
+              </div>
+
+          </div>
+              <div class="resume-section-title">HIGHLIGHT OF QUALIFICATIONS</div>
+          <div class="resume-entry">
+              <ul>
+                  <li>Hands-on experience building full-stack web applications using C#/.NET, PostgreSQL, HTML, CSS, Java, and Python.</li>
+                  <li>Proven ability to develop and deliver end-to-end features including user authentication, search functionality, and transaction workflows.</li>
+                  <li>Strong understanding of object-oriented programming (OOP) principles, software development life cycle, and problem-solving methodologies.</li>
+                  <li>Experience designing and managing relational databases, writing SQL queries, and maintaining structured data systems.</li>
+                  <li>Skilled in creating responsive, user-friendly interfaces with a focus on usability and clean design.</li>
+                  <li>Familiar with Git/GitHub, version control, and collaborative development practices.</li>
+                  <li>Strong communication, customer service, and interpersonal skills developed through professional sales experience.</li>
+                  <li>Demonstrated ability to work independently, manage priorities, and meet deadlines in fast-paced environments.</li>
+                  <li>Motivated to continuously learn new technologies and contribute effectively in professional software development teams.</li>
+              </ul>
+          </div>
+          <div class="resume-section-title">Technical Skills</div>
+          <div class="resume-entry">
+              <ul>
+                  <li>Programming Languages: C#, Java, JavaScript, Python, HTML, CSS</li>
+                  <li>Frameworks & Technologies: .NET Framework, REST APIs, Responsive Web Design, Object-Oriented Programming (OOP)
+                      Responsive Web Design</li>
+                  <li>Databases: SQL Server, MySQL, PostgreSQL, Relational Database Design</li>
+                  <li>Tools: GitHub, Visual Studio, VS Code</li>
+              </ul>
+          </div>
+
+          <div class="resume-section-title">Projects</div>
+          <div class="resume-entry">
+              <div class="resume-entry-header">
+                  <span class="resume-entry-title">Event Ticketing Web App</span>
+              </div>
+              <div class="resume-entry-sub">C# · .NET · PostgreSQL · HTML · CSS</div>
+              <ul>
+                  <li>Built full-stack app with user login, event search &amp; ticket purchase</li>
+                  <li>Designed relational PostgreSQL schema for users, events &amp; transactions</li>
+                  <li>Implemented secure auth and session management via .NET</li>
+              </ul>
+          </div>
+          <div class="resume-entry">
+              <div class="resume-entry-header">
+                  <span class="resume-entry-title">HealthSync — Fitness Web App</span>
+              </div>
+              <div class="resume-entry-sub">HTML · CSS · SQL · JavaScript</div>
+              <ul>
+                  <li>Designed a responsive fitness website for tracking health &amp; wellness goals</li>
+                  <li>Built clean, user-friendly UI with a focus on usability</li>
+              </ul>
+          </div>
+
+        <div class="resume-section-title">Education</div>
+        <div class="resume-entry">
+          <div class="resume-entry-header">
+            <span class="resume-entry-title">Computer Programming and Analysis</span>
+            <span class="resume-entry-date">Expected 2027</span>
+          </div>
+          <div class="resume-entry-sub">George Brown Polytechnic · Toronto, ON</div>
+        </div>
+
+        <div class="resume-section-title">Experience</div>
+        <div class="resume-entry">
+          <div class="resume-entry-header">
+            <span class="resume-entry-title">Sales Agent</span>
+            <span class="resume-entry-date">06/2025 - 08/2025</span>
+          </div>
+          <div class="resume-entry-sub">Canadian Property Stars · Toronto, ON</div>
+          <ul>
+            <li>Communicated with residential clients to promote and sell exterior property services</li>
+            <li>Managed residential client interactions and met sales targets</li>
+            <li>Developed strong communication, persuasion, time-management and problem-solving skills</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WORK SAMPLES -->
+<section id="work">
+  <p class="section-label">// 03 — Work Samples</p>
+  <h2 class="section-title reveal">Projects.</h2>
+  <div class="projects-grid">
+
+    <div class="project-card reveal">
+      <p class="project-number">Project 01</p>
+      <h3 class="project-title">Event Ticketing Platform</h3>
+      <p class="project-desc">
+        A full-stack web application for browsing, searching, and purchasing event tickets —
+        complete with user authentication and a relational database backend.
+      </p>
+      <div class="project-stack">
+        <span class="stack-tag">C#</span>
+        <span class="stack-tag">.NET Framework</span>
+        <span class="stack-tag">PostgreSQL</span>
+        <span class="stack-tag">HTML</span>
+        <span class="stack-tag">CSS</span>
+      </div>
+      <ul class="project-features">
+        <li>User registration &amp; secure login</li>
+        <li>Event search and browsing</li>
+        <li>Ticket purchase workflow</li>
+        <li>Relational DB schema design</li>
+      </ul>
+    </div>
+
+    <div class="project-card reveal">
+      <p class="project-number">Project 02</p>
+      <h3 class="project-title">HealthSync</h3>
+      <p class="project-desc">
+        A fitness-focused website designed to help users manage their health and wellness goals
+        through a clean, responsive interface.
+      </p>
+      <div class="project-stack">
+        <span class="stack-tag">HTML</span>
+        <span class="stack-tag">CSS</span>
+        <span class="stack-tag">C#</span>
+        <span class="stack-tag">MySQL</span>
+        <span class="stack-tag">JavaScript</span>
+      </div>
+      <ul class="project-features">
+        <li>Personalized fitness dashboard</li>
+        <li>Goal setting for weight, strength, and activity targets</li>
+        <li>BMI and health metrics calculator</li>
+        <li>Custom workout & Meal plan recommendations</li>
+        <li>Responsive layout for all devices</li>
+        <li>User-friendly fitness interface</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievements">
+  <p class="section-label">// 04 — Development &amp; Achievements</p>
+  <h2 class="section-title reveal">Achievements.</h2>
+  <div class="achievements-grid">
+
+    <div class="achievement-card reveal">
+      <span class="achievement-icon">🎓</span>
+      <h3 class="achievement-title">Advanced Diploma (In Progress)</h3>
+      <p class="achievement-sub">Computer Programming &amp; Analysis<br>George Brown Polytechnic · Expected 2027</p>
+    </div>
+
+    <div class="achievement-card reveal">
+      <span class="achievement-icon">💻</span>
+      <h3 class="achievement-title">Full-Stack Development</h3>
+      <p class="achievement-sub">Built production-style web apps using .NET, PostgreSQL, and front-end technologies through coursework.</p>
+    </div>
+
+    <!-- Placeholder cards to fill -->
+    <div class="achievement-card achievement-placeholder reveal" onclick="alert('Replace this card with your certificate, award, or recommendation letter!')">
+      <span>＋</span>
+      <p>Add certificate or award</p>
+    </div>
+
+    <div class="achievement-card achievement-placeholder reveal" onclick="alert('Replace this card with your certificate, award, or recommendation letter!')">
+      <span>＋</span>
+      <p>Add recommendation letter</p>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOOTER / CONTACT -->
+<footer id="contact">
+  <div class="footer-left">
+    <p class="footer-name">Noela Kabundi</p>
+    <p class="footer-sub">Noela.bilondakabundi@georgebrown.ca</p>
+  </div>
+  <div class="footer-links">
+    <a href="https://github.com/Noella-nk">GitHub</a>
+    <a href="https://www.linkedin.com/in/noella-nk-design-b123022b8/">LinkedIn</a>
+    <a href="mailto:Noela.bilondakabundi@georgebrown.ca">Email me</a>
+  </div>
+</footer>
+
+<script>
+  // Decorative hero grid
+  const grid = document.getElementById('heroGrid');
+  for (let i = 0; i < 16; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'hero-grid-cell' + (Math.random() > 0.6 ? ' lit' : '');
+    grid.appendChild(cell);
+  }
+  setInterval(() => {
+    const cells = grid.querySelectorAll('.hero-grid-cell');
+    const idx = Math.floor(Math.random() * cells.length);
+    cells[idx].classList.toggle('lit');
+  }, 900);
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
